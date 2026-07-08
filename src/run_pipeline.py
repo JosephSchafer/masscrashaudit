@@ -88,4 +88,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    # Serverless runs this file via exec() and treats ANY SystemExit as a task
+    # failure, including SystemExit(0) -- a successful run must simply return.
+    rc = main()
+    if rc != 0:
+        sys.exit(rc)
