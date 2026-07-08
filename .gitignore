@@ -1,0 +1,20 @@
+# local data staging — never commit raw pulls or PII-bearing intermediates
+data/*
+!data/manual_overrides.csv
+!data/.gitkeep
+
+# generated reports stay local until Joe explicitly decides to publish
+reports/*
+!reports/.gitkeep
+
+# records-request correspondence contains home address / phone — never public
+records/
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# databricks
+.databricks/

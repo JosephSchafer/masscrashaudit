@@ -1,0 +1,44 @@
+# Databricks Asset Bundle for the Scituate crash-audit pipeline.
+#
+# Free Edition, serverless only. There are deliberately NO job_clusters or
+# new_cluster blocks anywhere in this bundle (see resources/job.yml) -- every task
+# falls through to serverless compute, which is the only compute Free Edition offers.
+#
+# Auth is NOT hardcoded. Pass the profile on every CLI call, e.g.:
+#   databricks bundle validate --profile crashaudit
+#   databricks bundle deploy -t dev --profile crashaudit
+#   databricks bundle run  crash_pipeline_job --profile crashaudit
+# The `crashaudit` profile (OAuth U2M) points at the personal Free Edition
+# workspace; the DEFAULT profile points at the work account, so never rely on it.
+
+bundle:
+  name: masscrashaudit
+
+variables:
+  catalog:
+    description: >-
+      Unity Catalog catalog the pipeline reads and writes. Free Edition's default
+      catalog is `workspace` (there is no `main`). Override with
+      `--var="catalog=<name>"` if the project ever moves.
+    default: workspace
+
+include:
+  - resources/*.yml
+
+# Only ship what the serverless task actually imports at run time: the pure-python
+# library and the versioned dimension tables. Everything else (local ingest,
+# scraped data, reports) stays on Joe's machine. These are plain files, NOT
+# notebooks -- run_pipeline.py imports crashlib as a normal package.
+sync:
+  include:
+    - crashlib/**
+    - dims/**
+    - src/**
+    - requirements.txt
+
+targets:
+  dev:
+    default: true
+    mode: development
+    workspace:
+      host: https://dbc-3f5fca86-1c49.cloud.databricks.com

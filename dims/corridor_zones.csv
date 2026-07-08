@@ -1,0 +1,5 @@
+zone,cross_canonical,lat,lon,radius_ft,coord_source
+First Parish,FIRST PARISH ROAD,42.196746,-70.768746,250,centroid of 28 geocoded at-intersection IMPACT crashes 2017-2025 (queried 2026-07-07)
+Mann Lot,MANN LOT ROAD,42.207203,-70.780528,250,centroid of 27 geocoded at-intersection IMPACT crashes 2017-2025 (queried 2026-07-07)
+Booth Hill,BOOTH HILL ROAD,42.213739,-70.789254,250,centroid of 41 geocoded at-intersection IMPACT crashes 2017-2025 (queried 2026-07-07)
+Henry Turner Bailey,HENRY TURNER BAILEY ROAD,42.216578,-70.794285,250,centroid of 15 geocoded at-intersection IMPACT crashes 2017-2025 (queried 2026-07-07)

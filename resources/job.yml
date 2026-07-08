@@ -1,0 +1,45 @@
+# The one and only job: bronze -> silver -> gold in a single serverless task.
+#
+# Free Edition quota is per-account and unforgiving, so this is ONE task, not
+# three -- run_pipeline.py runs all three stages in-process. Manual trigger only:
+# no schedule block, no continuous block.
+#
+# Serverless compute is selected implicitly by the ABSENCE of any cluster spec:
+# there is no `job_clusters`, no `new_cluster`, and no `existing_cluster_id`. The
+# task instead binds an `environment_key` to a serverless `environments` entry
+# whose spec installs the python dependencies (pandas + pypdf, matched to
+# requirements.txt) at task start.
+
+resources:
+  jobs:
+    crash_pipeline_job:
+      name: crash_pipeline_job
+      description: >-
+        Scituate crash audit: read the uploaded CSVs from the UC volume, build
+        bronze/silver/gold Delta tables, export the gold discrepancy tables.
+        Full recompute every run (CREATE OR REPLACE) -- safe to re-run.
+      max_concurrent_runs: 1
+
+      tasks:
+        - task_key: run_pipeline
+          # spark_python_task runs a .py file on serverless. The catalog is passed
+          # as a positional parameter so the same bundle works against any catalog.
+          spark_python_task:
+            python_file: ../src/run_pipeline.py
+            parameters:
+              - "--catalog=${var.catalog}"
+              # Serverless runs the file via exec() with no __file__; the synced
+              # workspace path lets run_pipeline.py find crashlib on sys.path.
+              - "--bundle-root=${workspace.file_path}"
+          environment_key: crash_env
+
+      # Serverless environment. `dependencies` mirrors requirements.txt (the two
+      # libraries the Spark-side code actually imports); crashlib itself ships via
+      # the bundle sync, not pip.
+      environments:
+        - environment_key: crash_env
+          spec:
+            environment_version: "3"
+            dependencies:
+              - pandas>=2.0
+              - pypdf>=4.0
