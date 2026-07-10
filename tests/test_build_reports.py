@@ -204,12 +204,12 @@ def test_summary_has_expected_headers(tmp_path, zone_summary, matches, coverage,
     template = build_reports._load_template("summary.md", build_reports.TEMPLATES_DIR)
     md = build_reports.build_summary(zone_summary, matches, coverage, snapshot, template)
     for header in (
-        "# Route 3A Corridor Crash Summary",
+        "# Crashes on Route 3A in North Scituate",
         "## Crashes and injuries by year",
-        "## Severity mix",
-        "## Worst outcomes",
-        "## Matched vs. audit status",
-        "## Data sources and caveats",
+        "## How bad the crashes were",
+        "## The worst outcomes",
+        "## Do the police logs and the state records agree?",
+        "## Where the numbers come from, and what they can't tell you",
     ):
         assert header in md, f"missing header: {header}"
     # No unresolved template placeholders remain.
@@ -449,7 +449,7 @@ def test_all_empty_inputs_still_render(tmp_path):
         assert path.exists()
     # Reports still carry their top-level titles.
     summary = (reports_dir / "01-select-board-summary.md").read_text(encoding="utf-8")
-    assert "# Route 3A Corridor Crash Summary" in summary
+    assert "# Crashes on Route 3A in North Scituate" in summary
 
 
 # ---------------------------------------------------------------- run() entry point

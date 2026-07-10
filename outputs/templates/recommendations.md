@@ -1,18 +1,24 @@
-# Route 3A Intersection Safety: Recommendations
+# Making Route 3A's intersections safer: recommendations
 
-## Scope
+## What this covers
 
-This document recommends safety countermeasures for the four major Route 3A (Chief
-Justice Cushing Highway) intersections in North Scituate: First Parish Road, Mann Lot
-Road, Booth Hill Road, and Henry Turner Bailey Road. It pairs the documented crash
-history (see the corridor crash summary) with the research literature on intersection
-safety, the Massachusetts process for changing a state highway intersection, cost and
-footprint figures, funding pathways, interim low-cost measures, and a parcel-level
-read of roundabout land-take feasibility at each corner.
+This report recommends two kinds of fixes for the four big Route 3A (Chief Justice
+Cushing Highway) intersections in North Scituate: First Parish Road, Mann Lot Road,
+Booth Hill Road, and Henry Turner Bailey Road.
 
-Every percentage and cost range below is a documented research range, not a guarantee
-for these specific intersections. Site-specific crash reduction factors depend on the
-final design.
+The first kind is about the road itself: what the safety research says about
+roundabouts and signals, who actually controls this road (the state, not the town),
+what changes cost, how they get funded, what can be done cheaply in the meantime,
+and whether the land at each corner would even allow a roundabout.
+
+The second kind is about the records. This project found gaps between the crashes
+police responded to and the crashes in the state's database, and those records
+decide which roads get safety money. The last section recommends three simple
+safeguards that would keep the records honest from now on.
+
+Every percentage and cost figure below comes from published research and is cited.
+None of it is a guarantee for these specific intersections; the exact benefit
+depends on the final design.
 
 ## Jurisdiction finding
 
@@ -275,6 +281,54 @@ Framed for the report: these are stopgaps, not substitutes. They buy down risk i
 1-to-3-year window before a capital project is built, and several of them (backplates,
 retiming, access management, warning signs) also carry forward as permanent parts of
 whatever final design MassDOT selects.
+
+## Fixing the records, not just the road
+
+The crash records are how roads compete for safety money. MassDOT's screening for
+dangerous intersections, the federal Highway Safety Improvement Program, and every
+Road Safety Audit all start from the state's crash database. When crashes are
+missing from it, an intersection looks safer on paper than it is on the street,
+and the money goes somewhere else.
+
+This project found that kind of gap. Several injury crashes that Scituate officers
+responded to have no state record we could find, and the town's overall crash counts
+in the state database drop sharply in 2019 and 2020 while the police logs stay busy.
+There is no villain in this story. The police department has told us plainly that
+their records system and the state's crash system do not talk to each other
+automatically, and that other departments, reportedly including Boston PD, are
+wrestling with the same problem. The state's own traffic-records plans describe
+electronically submitted reports being rejected without a working process to
+resubmit them. Systems changed; nobody was assigned to watch the seam between them.
+
+Three safeguards would close that seam. None requires new software money, and the
+open-source tool built for this project already does the first one:
+
+1. **Count both sides once a month.** Compare the number of crash responses in the
+   police log with the number of Scituate crash records the state shows for the same
+   month. The two numbers never match perfectly, and they don't have to. What matters
+   is the trend: when they drift apart, someone finds out in weeks instead of years.
+   This is the same discipline as balancing a checkbook, and it takes minutes once
+   it's set up.
+
+2. **Confirm the state accepted each report, not just that it was sent.** A crash
+   report that is submitted but rejected looks finished on the town's screen and
+   simply never appears on the state's side. The department's records staff should be
+   able to see, and periodically review, the state's list of accepted and rejected
+   Scituate reports, the way a business confirms a deposit actually cleared the bank.
+   Where the state's current tools make that hard, that is worth raising with the
+   RMV directly, because a rejection queue nobody can see is a records gap factory.
+
+3. **Send a test month through after every system change.** The data in this project
+   visibly changes format in mid-2025, which is what a records-system migration looks
+   like from the outside. A migration is exactly when reports go missing. The fix is
+   cheap: after any upgrade or vendor change, pick one recent month, count the crash
+   reports on both sides, and don't call the migration done until the counts
+   reconcile.
+
+The town does not need to wait for the state on any of these. The monthly
+comparison can start with the next log. And because the tool that builds these
+reports is public and free, any other Massachusetts town with the same quiet gap
+in its numbers can run the same check.
 
 ## Sources
 
