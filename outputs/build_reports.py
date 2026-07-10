@@ -143,10 +143,12 @@ CITATIONS: list[tuple[str, str]] = [
 ]
 
 METHODOLOGY_ONE_LINER = (
-    "Methodology: Scituate PD dispatch-log motor vehicle accident entries are "
-    "normalized, deduplicated, assigned to a corridor zone, and matched against MassDOT "
-    "IMPACT crash records by exact report-id join where available and otherwise by a "
-    "weighted time/location/severity heuristic (matched >= 0.80, probable >= 0.50)."
+    "In plain terms: we cleaned up the police logs, removed duplicate entries, kept "
+    "track of which crashes happened at these intersections, and looked for each "
+    "crash's matching state record - by report number where we had one, and "
+    "otherwise by comparing the time, the place, and how serious it was. "
+    "(Technical note: exact report-id join where available, otherwise a weighted "
+    "time/location/severity score; matched >= 0.80, probable >= 0.50.)"
 )
 
 # ---------------------------------------------------------------- CSV / JSON loading
@@ -366,32 +368,36 @@ def _worst_outcomes(zone_summary: pd.DataFrame) -> str:
                 corridor[corridor["severity"].map(_is_serious)]["crash_count"].sum()
             )
             injury = int(corridor[corridor["severity"].map(_is_injury)]["crash_count"].sum())
+            fatal_word = "crash" if fatal == 1 else "crashes"
             if serious > 0:
                 counts_line = (
                     f"Across the four intersections the record shows {fatal} fatal "
-                    f"crash(es) and {serious} suspected serious-injury (KABCO 'A') "
-                    f"crash(es), within {injury} injury crashes overall."
+                    f"{fatal_word} and {serious} crashes with the most serious "
+                    f"(non-fatal) injuries, within {injury} injury crashes overall."
                 )
             else:
+                nonfatal_injury = max(injury - fatal, 0)
                 counts_line = (
                     f"Across the four intersections the record shows {fatal} fatal "
-                    f"crash(es) and {injury} injury crashes overall. This IMPACT "
-                    f"snapshot's severity field does not break out a separate "
-                    f"suspected serious-injury (KABCO 'A') category, so the known "
-                    f"Booth Hill serious-injury crashes are counted within the injury "
-                    f"total above; confirm the 'A' subclassification against the "
-                    f"person-level IMPACT export before finalizing."
+                    f"{fatal_word} and {nonfatal_injury} more crashes in which someone "
+                    f"was injured - {injury} crashes in all where a person was hurt "
+                    f"or killed. The state's data doesn't separately flag the most "
+                    f"serious non-fatal injuries, so the serious-injury crashes at "
+                    f"Booth Hill Road are included in the injury count rather than "
+                    f"listed on their own."
                 )
     lines.append(
-        "- **First Parish Road x 3A, 2024: a fatal crash.** This is the single worst "
-        "documented outcome on the corridor and the clearest evidence that the crash "
-        "types occurring here are the high-energy angle and left-turn collisions a "
-        "geometric fix is meant to design out."
+        "- **First Parish Road x 3A, 2024: a fatal crash.** This is the worst outcome "
+        "on record at these intersections. It's also the clearest sign of the "
+        "dangerous crash types happening here - side-impact (T-bone) and left-turn "
+        "crashes at speed - which are exactly the crashes a roundabout is built to "
+        "prevent."
     )
     lines.append(
-        "- **Booth Hill Road x 3A: three suspected serious-injury crashes.** A repeated "
-        "serious-injury pattern at a single intersection is exactly the signal that "
-        "drives HSIP screening and a Road Safety Audit request."
+        "- **Booth Hill Road x 3A: three serious-injury crashes.** When serious "
+        "injuries repeat at one intersection, that is exactly the signal that drives "
+        "state safety-program screening (the federal Highway Safety Improvement "
+        "Program, or HSIP) and a Road Safety Audit request."
     )
     if counts_line:
         lines.append("")
@@ -432,12 +438,57 @@ def _match_status_table(matches: pd.DataFrame, coverage: pd.DataFrame) -> str:
     scoped = work[work.apply(_in_window, axis=1)]
     order = [t for t in schema.TIERS if t != "no_pd_coverage"]
     counts = scoped["tier"].value_counts()
-    headers = ["Tier", "Count"]
-    rows = [[t, str(int(counts.get(t, 0)))] for t in order if int(counts.get(t, 0)) > 0]
+    plain_labels = {
+        "matched": "Matched in both records",
+        "probable": "Probable match (a person still needs to confirm)",
+        "pd_only_injury": "In police log only - someone was injured",
+        "pd_only_pdo": "In police log only - property damage only",
+        "pd_only_nonreportable": "In police log only - no state report required by law",
+        "pd_only_recent": "Too recent to judge",
+        "impact_only": "In state records only (no police log entry that week)",
+    }
+    headers = ["What we found", "Count"]
+    rows = [
+        [plain_labels.get(t, t), str(int(counts.get(t, 0)))]
+        for t in order
+        if int(counts.get(t, 0)) > 0
+    ]
     if not rows:
         return "_(no PD entries inside the parsed coverage window)_"
-    rows.append(["**Total (in coverage window)**", f"**{int(scoped.shape[0])}**"])
+    rows.append(["**Total (in the weeks we have logs for)**", f"**{int(scoped.shape[0])}**"])
     table = _md_table(headers, rows)
+
+    # Scope reconciliation: readers will compare this town-wide injury-gap count
+    # with the four-intersection number used in the infographic and letter. The
+    # verified/under-review split comes from the review queue's machine pre-check
+    # (impact_within_1day == 0 means no state record within a day, town-wide).
+    gap_total = int(counts.get("pd_only_injury", 0))
+    if "zone" in scoped.columns and gap_total:
+        gap_zone = int(
+            ((scoped["tier"] == "pd_only_injury") & (scoped["zone"].str.strip() != "")).sum()
+        )
+        line = (
+            f"\n\nOf the {gap_total} police-log injury crashes with no state "
+            f"record found, {gap_zone} happened at the four Route 3A "
+            f"intersections this report covers; the rest are spread across "
+            f"the whole town."
+        )
+        queue_path = schema.DATA_DIR / "review_queue.csv"
+        if queue_path.exists():
+            queue = pd.read_csv(queue_path, dtype=str).fillna("")
+            zone_gaps = queue[
+                (queue["tier"] == "pd_only_injury") & (queue["zone"].str.strip() != "")
+            ]
+            if len(zone_gaps):
+                zero = int((zone_gaps["impact_within_1day"] == "0").sum())
+                pending = len(zone_gaps) - zero
+                line += (
+                    f" For {zero} of the {len(zone_gaps)} intersection cases, no "
+                    f"state record exists within a day of the crash anywhere in "
+                    f"town; the other {pending} have nearby records still being "
+                    f"checked by hand before any conclusion is drawn."
+                )
+        table += line
 
     # Honesty guard: if the matcher produced no two-sided links at all, say so. An
     # all-`pd_only` table is an upstream matching signal, not a clean reconciliation.
@@ -809,10 +860,38 @@ def build_recommendations(
     values = {
         "jurisdiction_finding": JURISDICTION_FINDING,
         "parcel_feasibility": _parcel_feasibility(parcels),
+        "injury_gap_line": _injury_gap_line(matches),
         "sources": _sources_section(),
         "footer": _report_footer(snapshot_date, coverage),
     }
     return _fill(template, values)
+
+
+def _injury_gap_line(matches: pd.DataFrame) -> str:
+    """One sentence stating the injury-gap finding with numbers derived from the
+    gold tables, so every document cites the same figures."""
+    if matches.empty or "tier" not in matches.columns:
+        return (
+            "Injury crashes that Scituate officers responded to have no state "
+            "record we could find"
+        )
+    gaps = matches[matches["tier"] == "pd_only_injury"]
+    zone_n = int((gaps["zone"].str.strip() != "").sum()) if "zone" in gaps.columns else 0
+    total_n = len(gaps)
+    return (
+        f"{_count_word(zone_n).capitalize()} injury crashes at these four "
+        f"intersections ({total_n} town-wide across the years with surviving "
+        f"logs) that Scituate officers responded to have no state record we "
+        f"could find"
+    )
+
+
+_COUNT_WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six",
+                7: "seven", 8: "eight", 9: "nine"}
+
+
+def _count_word(n: int) -> str:
+    return _COUNT_WORDS.get(n, str(n))
 
 
 # ---------------------------------------------------------------- orchestration

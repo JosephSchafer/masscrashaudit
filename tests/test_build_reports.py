@@ -242,8 +242,8 @@ def test_summary_worst_outcomes_counts_with_serious(zone_summary, matches, cover
     template = build_reports._load_template("summary.md", build_reports.TEMPLATES_DIR)
     md = build_reports.build_summary(zone_summary, matches, coverage, snapshot, template)
     # Fixture has 1 fatal + 3 suspected serious-injury (A) crashes across the corridor.
-    assert "1 fatal crash(es)" in md
-    assert "3 suspected serious-injury (KABCO 'A') crash(es)" in md
+    assert "1 fatal crash" in md
+    assert "3 crashes with the most serious (non-fatal) injuries" in md
 
 
 def test_worst_outcomes_honest_when_no_serious_label():
@@ -257,22 +257,22 @@ def test_worst_outcomes_honest_when_no_serious_label():
         ]
     )
     text = build_reports._worst_outcomes(zs)
-    assert "1 fatal crash(es)" in text
-    assert "does not break out a separate" in text
-    # Must NOT print a misleading "0 suspected serious-injury" next to the narrative.
-    assert "0 suspected serious-injury" not in text
+    assert "1 fatal crash" in text
+    assert "doesn't separately flag" in text
+    # Must NOT print a misleading "0 crashes with the most serious" next to the narrative.
+    assert "0 crashes with the most serious" not in text
 
 
 def test_match_status_scoped_to_coverage_window(matches, coverage):
     table = build_reports._match_status_table(matches, coverage)
     # r2 (pd_only_injury, 2024-03-21) is inside the window -> present.
-    assert "pd_only_injury" in table
+    assert "In police log only - someone was injured" in table
     # r3 (pd_only_pdo, 2019-01-01) is OUTSIDE the window -> excluded.
     assert "pd_only_pdo" not in table
     # no_pd_coverage is never in the scoped table.
     assert "no_pd_coverage" not in table
     # impact_only is retained (already covered-week-scoped).
-    assert "impact_only" in table
+    assert "In state records only" in table
 
 
 def test_match_status_flags_no_two_sided_links(coverage):
@@ -295,7 +295,7 @@ def test_match_status_no_note_when_matches_present(coverage):
         ]
     )
     table = build_reports._match_status_table(m, coverage)
-    assert "matched" in table
+    assert "Matched in both records" in table
     assert "no `matched` or `probable`" not in table
 
 
@@ -415,7 +415,7 @@ def test_footer_present_in_every_report(
         assert "Generated" in text
         assert "IMPACT snapshot: 2026-07-07" in text
         assert "PD coverage window: 2024-03-04 to 2024-03-24" in text
-        assert "Methodology:" in text
+        assert "In plain terms:" in text
 
 
 def test_no_em_dashes_in_rendered_reports(

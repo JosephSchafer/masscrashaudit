@@ -233,6 +233,9 @@ def build(out_path: Path = OUT_HTML) -> Path:
     total = len(g)
     deadly = int((g["severity_class"] == "Deadly crash").sum())
     hurt = int((g["severity_class"] == "Someone hurt").sum()) + deadly
+    gap_zone = int(
+        ((gold["tier"] == "pd_only_injury") & (gold["zone"].str.strip() != "")).sum()
+    )
     snapshot = impact["_snapshot_date"].iloc[0] if len(impact) else ""
 
     map_html = pio.to_html(fig_map(g, zones), full_html=False,
@@ -308,8 +311,9 @@ target="_blank" rel="noopener">open source</a>.</p>
     intersections since 2015</span></div>
   <div class="tile"><b>{hurt}</b><span>crashes where someone was hurt or killed</span></div>
   <div class="tile"><b>{deadly}</b><span>deadly crash (First Parish &amp; 3A, 2024)</span></div>
-  <div class="tile warn"><b>5</b><span>injury crashes in the police logs with no
-    state record we could find (being confirmed with the RMV)</span></div>
+  <div class="tile warn"><b>{gap_zone}</b><span>injury crashes at these four
+    intersections with no state record we could find (each being confirmed with
+    the Registry of Motor Vehicles, the RMV)</span></div>
 </div>
 
 <h2>Where the crashes happen</h2>
@@ -332,11 +336,12 @@ because the state treats recent years as preliminary.</p>
 <h2>The two years that look quiet on paper</h2>
 <p>In 2019 and 2020, the number of Scituate crashes in the state's records drops
 by almost half, town-wide. The police logs from those same years show officers
-responding to crashes at the usual pace. The gap matters: state crash records
-decide which roads get safety money. We've asked the RMV to help explain it.
-The police department told us part of the answer already: their records system
-and the state's crash system don't talk to each other automatically, and other
-towns, reportedly including Boston, wrestle with the same thing.</p>
+responding to crashes at the usual pace. The gap matters, because state crash
+records decide which roads get safety money - so we've asked the Registry of
+Motor Vehicles (the RMV) to help us understand it. The police department has
+already offered part of the answer: their records system and the state's crash
+system don't talk to each other automatically, and other towns, reportedly
+including Boston, wrestle with the same thing.</p>
 <div class="fig">{dip_html}</div>
 <p class="cap">Town-wide state crash records per year. 2026 omitted (partial year).</p>
 

@@ -41,13 +41,12 @@ sources disagree about how many crashes happened at all.
 
 {match_status_table}
 
-Plain-language guide to the rows: "matched" means we found the same crash in
-both records. "Probable" means the records line up but a person still needs to
-confirm the pairing. The "pd_only" rows are crashes in the police log with no
-state record found: some are minor crashes the law never required a report for,
-and some are injury crashes that should have a record and do not appear to.
-"Impact_only" means the state has a record but we found no police log entry in
-a week we have logs for.
+Two rows in that table deserve the most attention. "In police log only -
+someone was injured" is the row that should worry us: Massachusetts law
+requires a report when someone is hurt, so these crashes should have a state
+record. "In state records only" is usually more innocent - it often means the
+crash was reported by someone other than the responding officer, or our copy
+of that week's log is incomplete.
 
 One important note of fairness: a missing record is not an accusation. The
 police department has told us their records system and the state's crash system

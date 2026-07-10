@@ -134,7 +134,7 @@ formal written request to the MassDOT District 5 Traffic Engineer for a Road Saf
 Audit (RSA) and intersection evaluation at the four Route 3A intersections, backed by
 the crash data (the 2024 fatality at First Parish Road and the three serious-injury
 crashes at Booth Hill Road). An RSA is MassDOT's standard entry point for state-highway
-safety problems and typically leads into ICE and, if warranted, HSIP programming. In
+safety problems and typically leads into the intersection review process (ICE) and, if warranted, funding under the federal Highway Safety Improvement Program (HSIP). In
 parallel, the town works through the Boston Region MPO to get the project onto the TIP
 (see Funding). The town petitions and advocates; MassDOT owns the design decision and
 the roadway.
@@ -290,9 +290,9 @@ Road Safety Audit all start from the state's crash database. When crashes are
 missing from it, an intersection looks safer on paper than it is on the street,
 and the money goes somewhere else.
 
-This project found that kind of gap. Several injury crashes that Scituate officers
-responded to have no state record we could find, and the town's overall crash counts
-in the state database drop sharply in 2019 and 2020 while the police logs stay busy.
+This project found that kind of gap. {injury_gap_line}, and the town's overall crash
+counts in the state database fall by almost half in 2019 and 2020 while the police
+logs stay busy.
 There is no villain in this story. The police department has told us plainly that
 their records system and the state's crash system do not talk to each other
 automatically, and that other departments, reportedly including Boston PD, are
@@ -313,10 +313,14 @@ open-source tool built for this project already does the first one:
 2. **Confirm the state accepted each report, not just that it was sent.** A crash
    report that is submitted but rejected looks finished on the town's screen and
    simply never appears on the state's side. The department's records staff should be
-   able to see, and periodically review, the state's list of accepted and rejected
-   Scituate reports, the way a business confirms a deposit actually cleared the bank.
-   Where the state's current tools make that hard, that is worth raising with the
-   RMV directly, because a rejection queue nobody can see is a records gap factory.
+   able to see, and periodically review, the submission-status report (accepted vs.
+   rejected) for Scituate crash reports - available through the state's crash data
+   system and, in most departments, also surfaced by the records-software vendor
+   that files the reports. It's the same habit as confirming a deposit actually
+   cleared the bank. Where the current tools make that hard to check, it is worth
+   raising with the Registry of Motor Vehicles (RMV) directly - a report that gets
+   rejected and then can't easily be found again is exactly the kind of quiet gap
+   this whole project is about closing.
 
 3. **Send a test month through after every system change.** The data in this project
    visibly changes format in mid-2025, which is what a records-system migration looks
